@@ -2,6 +2,24 @@
 
 All notable changes to "Tiptap Markdown Editor" (formerly "TUI Markdown Editor") extension.
 
+## [Unreleased]
+
+### Security
+
+- **Tiptap 3.30.1 → 3.35.2, with `prosemirror-view` 1.44.2.** Closes a paste XSS in `prosemirror-view` (GHSA-c8x8-7fp4-3x9w) and two `@tiptap/core` advisories (GHSA-j95f-988m-3j2f, GHSA-cp6q-959q-f8rh). `js-yaml` 5.4.3 (GHSA-r3ph-w7gj-g6xm), `image-size` 2.1.x and `dompurify` 3.5.1 are refreshed in the same sweep.
+
+### Fixed
+
+- **A paragraph that starts with four spaces or a tab stays a paragraph.** It was saved with the spaces as typed and reopened as a code block. The first whitespace character is now written as `&#32;` / `&#9;`.
+- **A `!` typed right before a link no longer turns the link into an image on reopen** (upstream).
+- **A list nested under a numbered item is indented to the number's width** (`1. ` → 3 spaces), so GitHub nests it too (upstream).
+- **Code spans that contain backticks are saved intact** (upstream).
+
+### Changed
+
+- **Numeric HTML references such as `&#169;` are saved as the character (`©`)**, and the editor now shows the character instead of the code. Named references (`&copy;`, `&nbsp;`) are unchanged.
+- **`++text++` is no longer read as underline** and is left in the file as written. Ctrl/Cmd+U, `<u>` and `<ins>` still underline.
+
 ## [3.5.1] - 2026-10-20
 
 ### Fixed

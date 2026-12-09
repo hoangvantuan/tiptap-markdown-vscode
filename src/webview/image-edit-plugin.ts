@@ -291,10 +291,13 @@ export function setupImageEditOverlay(
     const target = e.target as HTMLElement;
     let img: HTMLImageElement | null = null;
 
-    if (target.tagName === "IMG") {
+    // Skip prosemirror-view's separator `<img>` (see refreshImageCache). Since
+    // prosemirror-view 1.44 it is also placed BEFORE an image at the start of a
+    // paragraph, so a bare `querySelector("img")` on the container finds it first.
+    if (target.tagName === "IMG" && !target.classList.contains("ProseMirror-separator")) {
       img = target as HTMLImageElement;
     } else {
-      img = target.querySelector("img");
+      img = target.querySelector("img:not(.ProseMirror-separator)");
     }
     if (img) {
       e.preventDefault();

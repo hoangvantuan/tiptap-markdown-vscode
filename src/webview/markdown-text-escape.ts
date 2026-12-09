@@ -21,6 +21,14 @@
  *      paragraph, list item, or table cell begins with a block marker (`#{1,6} `,
  *      `\d{1,9}[.)] `, `[-+*] `, `>`, `---`). Mid-line `#` and `1.` are not escaped.
  *      Upstream report: docs/upstream/tiptap-markdown-100.md
+ *   5. Leading whitespace: a paragraph starting with four spaces or a tab writes its
+ *      first whitespace character as `&#32;` / `&#9;`, so it does not reopen as an
+ *      indented code block. Upstream (3.35.2) covers only a paragraph whose first
+ *      content carries a mark.
+ *
+ * Upstream rules that stay upstream (3.35.2): a literal `!` directly before a link is
+ * written `\!` (`renderNodesWithMarkBoundaries`), and numeric references (`&#169;`)
+ * are decoded on parse, so they are saved as the character itself (Normalized).
  *
  * Hooking mechanism:
  * `MarkdownManager.prototype.renderNodeToMarkdown` tracks an active ancestor stack
@@ -62,7 +70,7 @@ export function escapeMarkdownSyntaxWithContext(text: string, isOrderedTaskItemS
 }
 
 /**
- * Encode text for markdown serialization according to the four rules (#97, #99, #100, #101).
+ * Encode text for markdown serialization according to the five rules (#97, #99, #100, #101, leading whitespace).
  */
 export function customEncodeTextForMarkdown(
   text: string,
@@ -114,6 +122,17 @@ export function customEncodeTextForMarkdown(
       .replace(/^([-+])(?=[ \t]|$)/, '\\$1')
       .replace(/^>/, '\\>')
       .replace(/^---/, '\\---');
+  }
+
+  // Layer 4: Leading whitespace that would open an indented code block.
+  // A paragraph whose text starts with four spaces (or a tab after up to three)
+  // reparses as a code block. Upstream 3.35.2 guards this only when the first
+  // inline content carries a mark (`renderNodesWithMarkBoundaries`); plain text
+  // reaches here, so the first whitespace character is written as a numeric
+  // reference, the same form upstream uses. Since 3.35 upstream DECODES numeric
+  // references on parse, so `&#32;   x` in a file was otherwise lost on save.
+  if (isBlockStart && parentNode.type === 'paragraph' && /^(?: {4}| {0,3}\t)/.test(s)) {
+    s = `&#${s.charCodeAt(0)};${s.slice(1)}`;
   }
 
   return s;

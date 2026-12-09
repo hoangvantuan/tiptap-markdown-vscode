@@ -5,6 +5,8 @@ Upstream defect report for `ueberdosis/tiptap`, written while fixing issue #97.
 `src/webview/markdown-text-escape.ts` can be re-checked against a future Tiptap
 release without rediscovering why the override exists.
 
+**Status on 3.35.2**: half fixed upstream. `decodeHtmlEntities` now decodes numeric references (`&#169;` → `©`), so they are saved as the character (accepted as Normalized). Named references other than the basic four are still not decoded, and `encodeHtmlEntities` still replaces every `&`, so the override is still needed for `&copy;`, `&nbsp;` and the rest.
+
 - Package: `@tiptap/core`
 - Reproduced on: 3.30.1
 

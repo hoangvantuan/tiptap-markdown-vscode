@@ -1720,7 +1720,7 @@ async function driveSurfaces(evaluate, session, sessions, beat = () => {}) {
     for (let attempt = 0; attempt < 10; attempt += 1) {
       hovered = await evaluate(`(() => {
         const editorEl = document.querySelector('.tiptap');
-        const img = editorEl?.querySelector('img');
+        const img = editorEl?.querySelector('img:not(.ProseMirror-separator)');
         if (!img) return 'no image';
         const r = img.getBoundingClientRect();
         if (r.width === 0 || r.height === 0) return 'image has no layout box';
