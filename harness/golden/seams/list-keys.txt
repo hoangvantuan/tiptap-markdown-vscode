@@ -6,7 +6,7 @@ verifies Tab/Shift-Tab list navigation and hand-typed marker absorption (#107)
   nested under previous list: yes
   actual:
     1. a
-      - b
+       - b
 
 [case 2: tab-first-item-no-preceding-list]
   swallowed (focus retained): yes
@@ -22,15 +22,15 @@ verifies Tab/Shift-Tab list navigation and hand-typed marker absorption (#107)
   sub-list is bulletList: yes
   actual:
     1. first
-      - second
+       - second
 
 [case 4: tab-second-ordered-item-joins-existing-ordered-sublist]
   handled: yes
   sub-list preserves ordered type: yes
   actual:
     1. first
-      1. sub1
-      2. second
+       1. sub1
+       2. second
 
 [case 5: shift-tab-lifts-nested-list-item]
   handled: yes

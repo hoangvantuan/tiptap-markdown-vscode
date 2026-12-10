@@ -3,6 +3,7 @@
 **Package**: `@tiptap/markdown@3.30.1`
 **Found while**: closing the second half of hoangvantuan/tui-milkdown-vscode#124
 **Status**: measured, not reported upstream yet. Not worked around, on purpose (see the last section).
+**Re-measured on 3.35.2**: unchanged. `<span>`/`<abbr>` atoms inside a link still move the link inside the tag, and `**a $x$ b**` still becomes `**a** $x$ **b**`, byte-identical to 3.30.1. `<kbd>`/`<sub>` are marks since #132, so they no longer show it.
 
 ## The claim
 

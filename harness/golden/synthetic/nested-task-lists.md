@@ -12,5 +12,5 @@ Mixed list around tasks:
 - another plain bullet
 
 1. [ ] ordered parent
-  - [x] mixed-type child
+   - [x] mixed-type child
 2. [x] second ordered parent

@@ -418,6 +418,52 @@ maintenance notes warn about.
 | `synthetic/frontmatter-implicit.md` | The blank line between `created: 2024-01-15` and the `---` separator, previously collapsed by the template's `trim()`, is restored | **Intended fix** | Old golden shows `created:` flush against `---`; new output is byte-identical to the fixture source |
 | `seams/frontmatter.txt` | Three previously-lossy cases flip to byte-for-byte (`implicit`, `empty-delimiters`, `blank-line-only`); five cases added (`trailing-space-delimiters`, `no-blank-line-after-fm`, `no-blank-line-after-empty-delims`, `two-blank-lines-after-fm` from the follow-up, all `yes`); parse/validate lines unchanged on every pre-existing case | **Intended fix** | The `parse:` and `validateYaml(...)` lines are byte-identical to the old golden, proving validity did not move; only the reconstruct verdicts and new cases changed |
 
+## Classification record: Tiptap 3.30.1 → 3.35.2, js-yaml 5.4.3, image-size 2.1.0
+
+Recorded when the eighteen directly-used `@tiptap/*` packages moved to 3.35.2
+(still exact pins). The bump is a security sweep: it pulls `prosemirror-view`
+1.44.2 (paste XSS, GHSA-c8x8-7fp4-3x9w) and clears GHSA-j95f-988m-3j2f and
+GHSA-cp6q-959q-f8rh in `@tiptap/core`. In the same commit, `js-yaml` 5.3.0 →
+5.4.3 (GHSA-r3ph-w7gj-g6xm), `image-size` `^2.0.2` → `~2.1.0` (2.2 needs Node 22),
+and `dompurify` refreshed to 3.5.1 in the lockfile only. Baseline before:
+46 fixtures + 21 seams = 67 passed, webview bundle 1,035,518 B. After: 6 diffs,
+classified below; the bundle is 1,063,312 B of the 1,100,000 B budget.
+
+| Fixture | Diff | Classification | Evidence |
+| --- | --- | --- | --- |
+| `synthetic/html-entities.md` | `&#169;` and `&#xa9;` are saved as `©`; named references (`&copy;`, `&nbsp;`) are unchanged, and the table column narrows to fit | **Accepted change** | Upstream `decodeHtmlEntities` now decodes numeric references on parse (`@tiptap/core/src/utilities/htmlEntities.ts`), so the editor shows `©` where it used to show the literal `&#169;`. Same meaning, fixed point from the first save, so Normalized per `CONTEXT.md`. Cost: `&#160;`, `&#8203;`, `&#9;` are saved as invisible characters. Decided by the owner, not re-encoded |
+| `synthetic/nested-task-lists.md`, `synthetic/ordered-task-list.md`, `seams/list-keys.txt` | A list nested under `1. ` is indented 3 spaces, not 2 | **Intended fix** | CommonMark nests under `1. ` only from column 3; the old 2-space output was a sibling list to GitHub and only nested here because of `CustomOrderedList` (#109). Measured: stable on the second save with `listIndent` default, 4 and tab; the 4 and tab outputs are byte-identical to 3.30.1 |
+| `synthetic/underline.md` | `++text++` is no longer parsed as underline, so it is kept verbatim instead of being rewritten to `<ins>text</ins>` | **Accepted change** | Upstream replaced the `++` tokenizer with a `<u>` one. `++` is neither CommonMark nor GFM (#106), so the file is now left as written; Ctrl/Cmd+U, `<u>` and `<ins>` still underline. Decided by the owner |
+| `repo/CHANGELOG.md` | Two code spans that contain backticks (```` ``` ```` and `` `git log …` ``) are written back correctly | **Intended fix** | The 3.30.1 golden wrote a run of five backticks for the first and dropped the inner backticks of the second, which changed the rendered text; the new output reparses to the same code span text as the source |
+
+Two new upstream escape rules sit outside `installMarkdownTextEscape`, and
+both were measured against the 3.30.1 tree in a scratch worktree:
+
+- A literal `!` directly before a link is written `\!`. On 3.30.1,
+  `Wow\![l](u)` was saved as `Wow![l](u)`, which reopens as an image: an
+  intended fix, kept upstream.
+- A paragraph starting with 4 spaces is protected with `&#32;` only when its
+  first content carries a mark. Plain text was not covered, on either
+  version, and 3.35's numeric decoding made it worse: `&#32;   x` in a file,
+  kept verbatim on 3.30.1, became an indented code block on the next open.
+  Rule 5 of `installMarkdownTextEscape` covers plain text now;
+  `synthetic/paragraph-leading-whitespace.md` is the new fixture and was
+  confirmed red with the rule disabled.
+
+`docs/upstream/tiptap-markdown-mark-around-atom.md` was re-measured on 3.35.2:
+byte-identical to 3.30.1 for every case.
+
+Floor check (Linux, `xvfb-run`): 71/73 on both `develop` and the bump. The
+two reds are PDF export on both trees (no Chromium in that environment), not
+this bump. The first run of the bump was 66/73: `prosemirror-view` 1.44 now
+puts its `img.ProseMirror-separator` BEFORE an inline atom at the start of a
+textblock, too, so the lightbox probe's `querySelector('img')` found the
+zero-size separator. The bubble-menu-at-zoom and three scroll-end checks that
+run after it were red in the same run and green once it was fixed; the
+mechanism of that knock-on was not isolated. The same bare selector in the image
+double-click handler (`image-edit-plugin.ts`) would have opened the rename on
+the separator; both now skip `.ProseMirror-separator`.
+
 ## The non-markdown seams
 
 Besides the markdown corpus, the same single command runs two pure,

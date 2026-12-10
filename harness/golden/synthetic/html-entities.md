@@ -1,12 +1,12 @@
-# Heading with &copy; and &#169;
+# Heading with &copy; and ©
 
-Paragraph with &copy;, &#169;, &#xa9;, &nbsp;, &mdash;, &rarr;.
+Paragraph with &copy;, ©, ©, &nbsp;, &mdash;, &rarr;.
 
 Inside [link with &copy;](https://example.com/dest).
 
-| Column 1 | Column 2          |
-| -------- | ----------------- |
-| &copy;   | &#169; and &#xa9; |
+| Column 1 | Column 2 |
+| -------- | -------- |
+| &copy;   | © and ©  |
 
 
 Code span: `&copy; &#169; &amp;`
